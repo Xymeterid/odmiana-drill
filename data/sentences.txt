@@ -1,0 +1,107 @@
+# verb | openers (imperfective/perfective) | context = English | context = English | optional imperative sentence = English
+# A perfective verb without its own line uses its imperfective partner's line.
+# Contexts must work with any person, number, gender and tense. Opener codes are in scripts/build.py.
+być | d | w domu przez cały dzień = be at home all day | na spotkaniu w centrum = be at a meeting in the city centre | ___ cicho, dziecko śpi! = be quiet, the baby is asleep
+mieć | d | dużo pracy = have a lot of work | wizytę u dentysty = have a dentist's appointment | ___ trochę cierpliwości! = have a little patience
+móc | d | zostać dłużej w domu = be able to stay home longer | zapłacić kartą = be able to pay by card
+musieć | d | wcześnie wstać = have to get up early | iść do lekarza = have to go to the doctor
+chcieć | d | zamówić pizzę = want to order a pizza | iść do kina = want to go to the cinema | ___ czegoś więcej! = want something more
+woleć | k | kawę bez cukru = prefer coffee without sugar | jeździć rowerem niż samochodem = prefer cycling to driving
+umieć | k | pływać = know how to swim | grać na gitarze = know how to play the guitar | ___ powiedzieć „nie”! = know how to say no
+wiedzieć | k | wszystko o piłce nożnej = know everything about football | , gdzie jest dobra kawiarnia = know where there is a good café | ___, że zawsze jest jakieś wyjście! = know that there is always a way out
+znać | k | dobrze to miasto = know this city well | kilka języków = know a few languages | ___ swoje prawa! = know your rights
+mieszkać | k | w małym mieszkaniu w centrum = live in a small flat in the centre | nad morzem = live by the sea
+pracować | k | w dużej firmie = work in a big company | z domu = work from home
+lubić | k/e | szpinak = like spinach | długie spacery = like long walks
+kochać | k/e | góry i dalekie podróże = love mountains and long journeys | swoją pracę = love your job
+iść | d/d | do sklepu po mleko = go to the shop for milk | na spacer z psem = go for a walk with the dog
+chodzić | h | na basen we wtorki = go to the swimming pool on Tuesdays | do szkoły pieszo = walk to school
+jechać | d/d | pociągiem do Krakowa = go to Kraków by train | na lotnisko taksówką = go to the airport by taxi
+jeździć | h | do pracy rowerem = cycle to work | w góry na weekendy = go to the mountains at weekends
+biec | d/d | na autobus = run for the bus | do domu w deszczu = run home in the rain
+biegać | h | w parku przed śniadaniem = run in the park before breakfast | z psem po lesie = run in the forest with the dog
+lecieć | d/d | samolotem do Londynu = fly to London by plane | na wakacje do Grecji = fly to Greece on holiday
+latać | h | tanimi liniami = fly with budget airlines | do Hiszpanii co roku = fly to Spain every year
+nieść | d/d | ciężką torbę do samochodu = carry a heavy bag to the car | babci zakupy = carry groceries to grandma
+nosić | h | okulary = wear glasses | plecak do szkoły = carry a backpack to school
+wieźć | d/d | dzieci do szkoły = drive the children to school | stare meble na działkę = take old furniture to the garden plot
+przychodzić | h/d | do pracy przed ósmą = come to work before eight | na lekcję z zeszytem = come to class with a notebook
+wychodzić | h/d | z biura o piątej = leave the office at five | na balkon z kawą = go out onto the balcony with a coffee
+wchodzić | h/d | do domu tylnymi drzwiami = enter the house by the back door | po schodach na czwarte piętro = walk up the stairs to the fourth floor
+przyjeżdżać | h/d | do rodziców na obiad = come to your parents' for dinner | na dworzec przed czasem = get to the station early
+wyjeżdżać | h/d | do pracy o siódmej = leave for work at seven | z miasta przed korkami = leave town before the traffic jams
+wracać | h/d | do domu późnym wieczorem = come home late in the evening | z pracy autobusem = come back from work by bus
+robić | d/d | obiad dla całej rodziny = make dinner for the whole family | zakupy na weekend = do the shopping for the weekend
+czytać | d/d | ciekawą książkę = read an interesting book | dzieciom bajkę = read the children a story
+pisać | d/d | maila do szefa = write an email to the boss | list do babci = write a letter to grandma
+mówić | h | po polsku w pracy = speak Polish at work | głośno i wyraźnie = speak loudly and clearly
+powiedzieć | d | prawdę = tell the truth | kelnerowi, że zupa jest zimna = tell the waiter that the soup is cold
+rozmawiać | d/d | z sąsiadem o remoncie = talk to the neighbour about the renovation | z lekarzem o wynikach = talk to the doctor about the results
+pytać | d/d | o drogę na dworzec = ask the way to the station | kelnera o danie dnia = ask the waiter about the dish of the day
+odpowiadać | d/d | na maile klientów = answer customers' emails | na trudne pytanie = answer a difficult question
+prosić | d/d | kelnera o rachunek = ask the waiter for the bill | kolegę o pomoc = ask a friend for help
+dziękować | d/d | gościom za prezenty = thank the guests for the presents | sąsiadce za pomoc = thank the neighbour for her help
+rozumieć | k/e | ten żart = understand this joke | zasady tej gry = understand the rules of this game | Nie ___ tego dosłownie! = not to take this literally
+myśleć | d/d | o wakacjach = think about the holidays | o zmianie pracy = think about changing jobs
+pamiętać | h | o urodzinach znajomych = remember friends' birthdays | o podlewaniu kwiatów = remember to water the plants
+zapamiętać | e | hasło do komputera = memorise the computer password | drogę do hotelu = memorise the way to the hotel
+zapominać | z/z | hasła do poczty = forget the email password | o parasolu = forget the umbrella | Nie ___ o parasolu! = not to forget the umbrella
+widzieć | d/d | sąsiada na przystanku = see the neighbour at the bus stop | w lesie sarnę = see a deer in the forest | ___, jaka ładna pogoda! = see what nice weather it is
+patrzeć | d/d | przez okno na śnieg = look through the window at the snow | na mapę = look at the map
+oglądać | d/d | mecz w telewizji = watch a match on TV | nowy film z przyjaciółmi = watch a new film with friends
+słyszeć | d/d | muzykę zza ściany = hear music through the wall | dobrą wiadomość w radiu = hear good news on the radio
+słuchać | d/d | muzyki w samochodzie = listen to music in the car | podcastu po polsku = listen to a podcast in Polish
+jeść | d/d | kanapkę z serem = eat a cheese sandwich | śniadanie w kuchni = eat breakfast in the kitchen
+pić | d/d | herbatę z cytryną = drink tea with lemon | szklankę wody = drink a glass of water
+gotować | d/d | zupę pomidorową = cook tomato soup | makaron na kolację = cook pasta for supper
+piec | d/d | ciasto na urodziny = bake a cake for a birthday | chleb w domu = bake bread at home
+kroić | d/d | chleb na kanapki = slice bread for sandwiches | cebulę do zupy = cut an onion for the soup
+kupować | d/d | bilety do kina = buy cinema tickets | chleb w piekarni = buy bread at the bakery
+sprzedawać | d/d | stary rower przez internet = sell an old bike online | warzywa na targu = sell vegetables at the market
+płacić | d/d | za zakupy kartą = pay for the shopping by card | rachunek za prąd = pay the electricity bill
+kosztować | k | firmę dużo pieniędzy = cost the company a lot of money | klub miliony = cost the club millions
+dawać | d/d | dzieciom kieszonkowe = give the children pocket money | kotu jedzenie = give the cat its food
+brać | d/d | prysznic = take a shower | lekarstwo na kaszel = take cough medicine
+dostawać | h/d | dużo maili = get lots of emails | zniżkę na bilety = get a discount on tickets
+wysyłać | d/d | paczkę do Polski = send a parcel to Poland | rodzinie zdjęcia z wakacji = send the family holiday photos
+pożyczać | d/d | książkę z biblioteki = borrow a book from the library | koledze pieniądze = lend a friend money
+szukać | d/d | kluczy do mieszkania = look for the keys to the flat | pracy w Warszawie = look for a job in Warsaw
+znajdować | a/e | wolne miejsce na parkingu = find a free parking space | czas na sport = find time for sport
+gubić | z/z | klucze = lose the keys | parasol w autobusie = lose an umbrella on the bus | Nie ___ kluczy! = not to lose the keys
+otwierać | h/d | sklep o ósmej = open the shop at eight | okno w sypialni = open the bedroom window
+zamykać | h/d | drzwi na klucz = lock the door | sklep o szóstej = close the shop at six
+zaczynać | h/d | pracę o dziewiątej = start work at nine | dzień od kawy = start the day with coffee
+kończyć | h/d | lekcje o trzeciej = finish classes at three | pracę przed obiadem = finish work before dinner
+czekać | d/d | na autobus w deszczu = wait for the bus in the rain | na kolegę przed kinem = wait for a friend outside the cinema
+spać | d | do dziesiątej = sleep until ten | w namiocie = sleep in a tent
+wstawać | h/d | o szóstej rano = get up at six in the morning | przed budzikiem = get up before the alarm
+siedzieć | d | w kawiarni z laptopem = sit in a café with a laptop | przy oknie w pociągu = sit by the window on the train
+siadać | h/d | przy stole w kuchni = sit down at the kitchen table | obok kolegi = sit down next to a friend
+leżeć | d | na plaży = lie on the beach | w łóżku z gorączką = be in bed with a fever
+kłaść | d/d | telefon na biurku = put the phone on the desk | dzieci spać = put the children to bed
+stać | d | w kolejce do kasy = stand in the queue for the till | na przystanku = stand at the bus stop | Nie ___ w drzwiach! = not to stand in the doorway
+stawiać | d/d | kubek na stole = put the mug on the table | wazon na półce = put the vase on the shelf
+myć | d/d | naczynia po kolacji = wash the dishes after supper | ręce przed obiadem = wash your hands before dinner
+prać | d/d | brudne ubrania = wash dirty clothes | sweter ręcznie = wash a jumper by hand
+sprzątać | d/d | mieszkanie przed świętami = clean the flat before the holidays | kuchnię po gotowaniu = clean the kitchen after cooking
+pomagać | d/d | mamie w kuchni = help Mum in the kitchen | koledze w przeprowadzce = help a friend move house
+uczyć | h/e | brata pływać = teach your brother to swim | dzieci angielskiego = teach children English
+uczyć się | h/e | polskiego = learn Polish | gotować = learn to cook
+bać się | k | pająków = be afraid of spiders | burzy = be afraid of thunderstorms | Nie ___ pająków! = not to be afraid of spiders
+śmiać się | d/d | z dobrego żartu = laugh at a good joke | na cały głos = laugh out loud
+spotykać | a/d | sąsiadkę w windzie = meet the neighbour in the lift | znajomych w mieście = meet friends in town
+zapraszać | d/d | znajomych na kolację = invite friends to supper | sąsiadów na kawę = invite the neighbours for coffee
+grać | d/d | w szachy z dziadkiem = play chess with grandpa | na pianinie = play the piano
+śpiewać | d/d | piosenkę po polsku = sing a song in Polish | dziecku kołysankę = sing the baby a lullaby
+tańczyć | d/d | na weselu = dance at a wedding | walca = dance a waltz
+rysować | d/d | dom i drzewo = draw a house and a tree | mapę okolicy = draw a map of the area
+budować | d/d | zamek z piasku = build a sandcastle | domek dla ptaków = build a birdhouse
+próbować | d/d | nowej potrawy = try a new dish | zupy przed podaniem = taste the soup before serving
+zmieniać | d/d | hasło do komputera = change the computer password | plany na weekend = change the plans for the weekend
+wybierać | d/d | prezent dla mamy = choose a present for Mum | film na wieczór = choose a film for the evening
+pokazywać | d/d | turyście drogę = show a tourist the way | znajomym zdjęcia = show friends some photos
+tłumaczyć | d/d | list na angielski = translate a letter into English | artykuł z polskiego = translate an article from Polish
+dzwonić | d/d | do mamy = phone Mum | po taksówkę = call a taxi
+żyć | k | spokojnie na wsi = live peacefully in the country | bez telefonu = live without a phone
+umierać | z/z | z nudów na zebraniu = die of boredom in a meeting | ze śmiechu = die laughing | Nie ___ z nudów! = not to die of boredom
+rosnąć | k/e | bardzo szybko = grow very fast | jak na drożdżach = shoot up, grow very quickly

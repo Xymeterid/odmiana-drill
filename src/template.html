@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odmiana drill</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#1c2523;--dim:#5b6966;--line:#cfd8d5;--accent:#0b6b5d;--on:#fff;--ok:#1b7340;--bad:#b3261e;--mark:#dcefe9}
+@media(prefers-color-scheme:dark){:root{--bg:#141a19;--panel:#1d2523;--ink:#e6edeb;--dim:#9dadaa;--line:#384542;--accent:#6fcdbb;--on:#0d1a17;--ok:#7fd49b;--bad:#ff9d94;--mark:#24433d}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:0 auto;padding:1rem 1rem 3rem}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+h1{font-size:1.05rem;margin:0}
+h2{font-size:1rem;margin:1.5rem 0 .4rem}
+.dim{color:var(--dim)}
+.small{font-size:.88rem}
+#card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.5rem;margin:1rem 0}
+#verb{font-size:2.4rem;font-weight:650;line-height:1.15;overflow-wrap:anywhere}
+#target{font-size:1.25rem;margin:1.1rem 0 .6rem}
+#target b{color:var(--accent)}
+#sentence{margin:0 0 .9rem;overflow-wrap:break-word}
+#answer{width:100%;font:inherit;font-size:1.4rem;padding:.5rem .7rem;border:2px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:.4rem .9rem;min-height:2.6rem;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#keys{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1rem}
+#keys button{min-width:2.6rem;padding:.2rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#answer{margin-bottom:.8rem}
+#result{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:1rem}
+#verdict{font-weight:650}
+#verdict.ok{color:var(--ok)}#verdict.bad{color:var(--bad)}
+#correct{font-size:1.5rem;font-weight:600;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.95rem}
+td,th{text-align:left;padding:.25rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;font-weight:400}
+thead th,tbody th{color:var(--dim)}
+td{overflow-wrap:break-word}
+tr.hit>*{background:var(--mark)}
+details{border-top:1px solid var(--line);padding:.7rem 0}
+summary{cursor:pointer;font-weight:600}
+label{display:block;padding:.25rem 0}
+textarea{width:100%;font:inherit;font-size:.9rem;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:.5rem}
+pre{white-space:pre-wrap;font-size:.78rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Odmiana drill</h1><span class="dim small" id="score"></span></header>
+<p class="small" id="nostore" hidden>This browser is blocking storage, so your stats will be lost when you close the page.</p>
+
+<form id="card" autocomplete="off">
+  <div id="verb" lang="pl"></div>
+  <div class="dim" id="gloss"></div>
+  <div id="target"></div>
+  <div id="sentence"></div>
+  <input id="answer" lang="pl" aria-label="Your answer" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+  <div id="keys" aria-label="Polish letters"></div>
+  <div class="row"><button class="main" id="go">Check</button><button type="button" id="skip">Don't know</button></div>
+  <div id="result" hidden>
+    <div aria-live="polite"><div id="verdict"></div><div id="correct" lang="pl"></div><div id="note" class="dim"></div></div>
+    <table id="forms"></table>
+    <div class="row"><button type="button" id="report">Report wrong form</button><span class="dim small" id="reported"></span></div>
+  </div>
+</form>
+
+<details id="dset"><summary>What to practise</summary><div id="settings"></div></details>
+<details id="dstats"><summary>Stats</summary><div id="stats"></div></details>
+<details id="dreports"><summary id="rsum">Reported forms</summary><div id="reports"></div></details>
+<details><summary>About the data</summary>
+<p class="small">Verb forms come from SGJP, the Grammatical Dictionary of Polish (<span id="src"></span>), used under the licence below. English glosses, aspect pairs and example sentences were written for this page.</p>
+<pre>__NOTICE__</pre></details>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const VERBS = DATA.verbs, BY = new Map(VERBS.map(v => [v.v, v]));
+const BE = BY.get("być").bedzie;
+const $ = id => document.getElementById(id);
+function el(tag, text, attrs) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  return Object.assign(n, attrs || {});
+}
+
+// ---------- forms ----------
+const CATS = {present: "present", past: "past", future: "future", cond: "conditional", impt: "imperative", pair: "aspect partner"};
+const CATS_PL = {present: "czas teraźniejszy", past: "czas przeszły", future: "czas przyszły", cond: "tryb przypuszczający", impt: "tryb rozkazujący", pair: "para aspektowa"};
+const bothNames = c => CATS[c] + " (" + CATS_PL[c] + ")";
+const FIN = ["s1", "s2", "s3", "p1", "p2", "p3"];
+const PAST = ["s1m", "s1f", "s2m", "s2f", "s3m", "s3f", "s3n", "p1m", "p1o", "p2m", "p2o", "p3m", "p3o"];
+const SLOTS = {present: FIN, future: FIN, past: PAST, cond: PAST, impt: ["s2", "p1", "p2"], pair: ["pair"]};
+const WHO = {
+  s1: "ja", s2: "ty", s3: "on / ona / ono", p1: "my", p2: "wy", p3: "oni / one",
+  s1m: "ja (man speaking)", s1f: "ja (woman speaking)", s2m: "ty (to a man)", s2f: "ty (to a woman)",
+  s3m: "on", s3f: "ona", s3n: "ono",
+  p1m: "my (group with a man)", p1o: "my (no men)", p2m: "wy (group with a man)", p2o: "wy (no men)",
+  p3m: "oni", p3o: "one"
+};
+const PAST_IN_FUTURE = {s1: ["s3m", "s3f"], s2: ["s3m", "s3f"], s3: ["s3m", "s3f", "s3n"], p1: ["p3m", "p3o"], p2: ["p3m", "p3o"], p3: ["p3m", "p3o"]};
+const isRefl = v => v.v.endsWith(" się");
+
+function has(v, cat) {
+  if (cat === "present") return v.a === "imperf";
+  if (cat === "impt") return !!v.impt;
+  if (cat === "pair") return !!v.p;
+  return true;
+}
+// Every accepted form for a slot, without się. The first is the one to show.
+function formsOf(v, cat, slot) {
+  if (cat === "pair") return [v.p];
+  if (cat === "future" && v.a === "imperf") {
+    const i = FIN.indexOf(slot);
+    if (v.bedzie) return [v.bedzie[i]];
+    const parts = v.lOnly ? [] : v.inf.split("|");
+    for (const s of PAST_IN_FUTURE[slot]) parts.push(...v.past[PAST.indexOf(s)].split("|"));
+    return parts.map(p => BE[i] + " " + p);
+  }
+  const key = cat === "present" || cat === "future" ? "fin" : cat;
+  return v[key][SLOTS[cat].indexOf(slot)].split("|");
+}
+function show(v, cat, form) {
+  if (!isRefl(v) || cat === "pair") return form;
+  const [a, b] = form.split(" ");
+  return b ? a + " się " + b : a + " się";
+}
+const showAll = (v, cat, slot) => formsOf(v, cat, slot).map(f => show(v, cat, f));
+
+// ---------- checking ----------
+const BASE = {"ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ó": "o", "ś": "s", "ź": "z", "ż": "z"};
+function tidy(text, v, cat) {
+  let w = text.normalize("NFC").toLowerCase().replace(/[.,!?;:]/g, " ").trim().split(/\s+/);
+  if (w.length > 1 && /^(ja|ty|on|ona|ono|my|wy|oni|one)$/.test(w[0])) w = w.slice(1);
+  if (isRefl(v) && cat !== "pair") w = w.filter(x => x !== "się" && x !== "sie");
+  return w.join(" ");
+}
+// Each letter must be right or be the plain version of the right one, so a wrong accent never passes.
+function plainMatch(typed, form) {
+  const a = [...typed], b = [...form];
+  return a.length === b.length && a.every((c, i) => c === b[i] || c === BASE[b[i]]);
+}
+function otherSlot(v, typed, cat, slot) {
+  for (const c of Object.keys(CATS)) if (c !== "pair" && has(v, c))
+    for (const s of SLOTS[c]) if (!(c === cat && s === slot) && formsOf(v, c, s).includes(typed)) return bothNames(c) + ", " + WHO[s];
+  return null;
+}
+function check(text, q, strict) {
+  const typed = tidy(text, q.v, q.cat), forms = formsOf(q.v, q.cat, q.slot);
+  if (forms.includes(typed)) return {ok: true, form: typed};
+  const form = forms.find(f => plainMatch(typed, f));
+  const other = q.cat === "pair" ? null : otherSlot(q.v, typed, q.cat, q.slot);
+  if (form) return {ok: !strict, form, accents: true, other};
+  return {ok: false, form: forms[0], other};
+}
+
+// ---------- storage ----------
+const KEY = "odmiana-drill.v1";
+const fresh = () => ({verbs: {}, cats: {}, reports: [], settings: {cats: ["present", "past", "future", "pair"], strict: false}});
+let db = fresh();
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved) db = Object.assign(db, saved);
+  localStorage.setItem(KEY, JSON.stringify(db));
+} catch (e) { $("nostore").hidden = false; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { $("nostore").hidden = false; } }
+
+// ---------- choosing ----------
+const recent = [];
+let retry = [], turn = 0;
+const idOf = q => [q.v.v, q.cat, q.slot].join("/");
+const isReported = q => db.reports.some(r => r.id === idOf(q));
+const weight = name => (db.verbs[name] || {w: 1}).w;
+function weighted(list, w) {
+  let r = Math.random() * list.reduce((s, x) => s + w(x), 0);
+  for (const x of list) if ((r -= w(x)) < 0) return x;
+  return list[list.length - 1];
+}
+function pick() {
+  turn++;
+  const cats = db.settings.cats;
+  const due = retry.findIndex(r => r.at <= turn && cats.includes(r.q.cat) && !isReported(r.q));
+  if (due >= 0) return retry.splice(due, 1)[0].q;
+  const pool = VERBS.filter(v => !recent.includes(v.v) && cats.some(c => has(v, c)));
+  for (let i = 0; i < 200; i++) {
+    const v = weighted(pool, x => weight(x.v));
+    const own = cats.filter(c => has(v, c));
+    const cat = own[Math.floor(Math.random() * own.length)];
+    const slot = SLOTS[cat][Math.floor(Math.random() * SLOTS[cat].length)];
+    const q = {v, cat, slot};
+    if (!isReported(q)) return q;
+  }
+  return {v: pool[0], cat: cats.find(c => has(pool[0], c)), slot: SLOTS[cats.find(c => has(pool[0], c))][0]};
+}
+// A miss doubles the verb's chance of coming up (at most 8x); a right answer shrinks it again.
+function record(q, ok) {
+  const v = db.verbs[q.v.v] = db.verbs[q.v.v] || {n: 0, ok: 0, w: 1};
+  const c = db.cats[q.cat] = db.cats[q.cat] || {n: 0, ok: 0};
+  const undo = {v: {...v}, c: {...c}};
+  v.n++; c.n++;
+  if (ok) { v.ok++; c.ok++; }
+  v.w = ok ? Math.max(0.4, v.w * 0.7) : Math.min(8, Math.max(1, v.w) * 2);
+  if (!ok) retry.push({q, at: turn + 4});
+  save();
+  return undo;
+}
+
+// ---------- drill ----------
+let q, done = null;
+const ASPECT = {imperf: "imperfective (niedokonany)", perf: "perfective (dokonany)"};
+const aspect = v => ASPECT[v.a];
+// Subjects are named only where they cannot clash with another accepted form:
+// the compound future takes any gender, and "ono" reads badly with most contexts.
+const SUBJECT = {s3m: "Marek", s3f: "Ania", p3m: "Marek i Ania", p3o: "Ania i Kasia"};
+function sentence(q) {
+  const {v, cat, slot} = q;
+  if (cat === "impt" && v.order) { const [pl, en] = v.order, [a, b] = pl.split("___"); return {before: a, after: b, en}; }
+  const of = cat === "pair" ? BY.get(v.p) : v, [ctx, en] = of.ctx[q.ctx];
+  const plain = cat === "present" || (cat === "future" && v.a === "perf");
+  const start = {past: v.open[0], future: v.open[1], cond: "W takiej sytuacji", pair: "Można"}[cat];
+  const who = SUBJECT[slot] || (plain && {s3: "Marek", p3: "Marek i Ania"}[slot]);
+  const before = [start, who].filter(Boolean).join(" ");
+  return {before: before && before + " ", after: (ctx[0] === "," ? "" : " ") + ctx + (cat === "impt" ? "!" : "."), en};
+}
+function showSentence(form) {
+  const box = $("sentence"), s = sentence(q);
+  box.hidden = !form && db.settings.sentences === false;
+  const fill = !form ? "_____" : s.before ? form : form[0].toUpperCase() + form.slice(1);
+  const pl = el("div", null, {lang: "pl"});
+  pl.append(s.before, el("b", fill), s.after);
+  box.replaceChildren(pl, el("div", (s.en.startsWith("not to ") ? "" : "to ") + s.en, {className: "dim small"}));
+}
+function ask() {
+  q = pick(); done = null;
+  q.ctx = Math.floor(Math.random() * 2);
+  recent.push(q.v.v); if (recent.length > 4) recent.shift();
+  $("verb").textContent = q.v.v;
+  $("gloss").textContent = q.v.g + " · " + aspect(q.v);
+  const t = $("target"); t.textContent = "";
+  if (q.cat === "pair") t.append("Give the ", el("b", ASPECT[q.v.a === "imperf" ? "perf" : "imperf"]), " partner");
+  else t.append(el("b", bothNames(q.cat)), " · ", el("span", WHO[q.slot]));
+  showSentence(null);
+  $("answer").value = ""; $("answer").readOnly = false;
+  $("result").hidden = true; $("skip").hidden = false; $("keys").hidden = false;
+  $("go").textContent = "Check";
+  $("answer").focus();
+}
+function finish(text) {
+  const r = text === null ? {ok: false, form: formsOf(q.v, q.cat, q.slot)[0]} : check(text, q, db.settings.strict);
+  done = {r, text, undo: record(q, r.ok)};
+  $("verdict").className = r.ok ? "ok" : "bad";
+  $("verdict").textContent = r.ok ? (r.accents ? "Right, but mind the Polish letters" : "Right") : text === null ? "The answer is" : r.accents ? "Only the Polish letters are off" : "Not quite";
+  $("correct").textContent = show(q.v, q.cat, r.form);
+  showSentence(show(q.v, q.cat, r.form));
+  const notes = [], rest = showAll(q.v, q.cat, q.slot).filter(f => f !== show(q.v, q.cat, r.form));
+  if (r.other) notes.push("What you typed is the form for: " + r.other + ".");
+  if (rest.length) notes.push("Also accepted: " + rest.join(", ") + ".");
+  if (q.cat !== "pair" && q.v.p) notes.push("Aspect partner: " + q.v.p + ".");
+  $("note").textContent = notes.join(" ");
+  table();
+  $("report").disabled = false; $("reported").textContent = "";
+  $("result").hidden = false; $("skip").hidden = true; $("keys").hidden = true;
+  $("answer").readOnly = true;
+  $("go").textContent = "Next"; $("go").focus();
+  score(); stats();
+}
+function table() {
+  const t = $("forms"); t.textContent = "";
+  if (q.cat === "pair") return;
+  for (const s of SLOTS[q.cat]) {
+    const tr = el("tr", null, {className: s === q.slot ? "hit" : ""});
+    tr.append(el("th", WHO[s]), el("td", showAll(q.v, q.cat, s).join(", "), {lang: "pl"}));
+    t.append(tr);
+  }
+}
+$("card").onsubmit = e => {
+  e.preventDefault();
+  if (done) return ask();
+  if ($("answer").value.trim()) finish($("answer").value);
+};
+$("skip").onclick = () => finish(null);
+for (const c of "ąćęłńóśźż") {
+  const b = el("button", c, {type: "button", lang: "pl"});
+  b.onclick = () => {
+    const a = $("answer");
+    a.setRangeText(c, a.selectionStart, a.selectionEnd, "end"); a.focus();
+  };
+  $("keys").append(b);
+}
+
+// ---------- reports ----------
+$("report").onclick = () => {
+  const id = idOf(q);
+  db.reports.push({id, shown: showAll(q.v, q.cat, q.slot).join(", "), typed: done.text || "", date: new Date().toISOString().slice(0, 10)});
+  // A disputed form should not count for or against you.
+  db.verbs[q.v.v] = done.undo.v; db.cats[q.cat] = done.undo.c;
+  retry = retry.filter(r => idOf(r.q) !== id);
+  save(); score(); stats(); reports();
+  $("report").disabled = true;
+  $("reported").textContent = "Reported. This form won't be asked again, and this answer doesn't count.";
+  $("go").focus();
+};
+function reports() {
+  const box = $("reports"); box.textContent = "";
+  $("rsum").textContent = "Reported forms (" + db.reports.length + ")";
+  if (!db.reports.length) return box.append(el("p", "Nothing reported. Use the button under an answer if a form looks wrong.", {className: "dim small"}));
+  const t = el("table");
+  for (const r of db.reports) {
+    const tr = el("tr"), td = el("td"), [verb, cat, slot] = r.id.split("/");
+    const b = el("button", "Restore", {type: "button"});
+    b.onclick = () => { db.reports = db.reports.filter(x => x !== r); save(); reports(); };
+    td.append(b);
+    tr.append(el("td", verb + ", " + bothNames(cat) + (WHO[slot] ? ", " + WHO[slot] : "")), el("td", r.shown), td);
+    t.append(tr);
+  }
+  box.append(t, el("p", "Text to copy into an issue or message:", {className: "small"}));
+  const ta = el("textarea", null, {readOnly: true, rows: 5});
+  ta.setAttribute("aria-label", "Reports as text");
+  ta.value = DATA.source + "\n" + db.reports.map(r => `${r.date} ${r.id}: shown "${r.shown}", typed "${r.typed}"`).join("\n");
+  ta.onfocus = () => ta.select();
+  box.append(ta);
+}
+
+// ---------- stats and settings ----------
+const pct = x => Math.round(100 * x.ok / x.n) + "%";
+function score() {
+  const all = Object.values(db.cats).reduce((s, c) => ({n: s.n + c.n, ok: s.ok + c.ok}), {n: 0, ok: 0});
+  $("score").textContent = all.n ? `${all.ok} of ${all.n} right (${pct(all)})` : "";
+}
+function tableOf(head, rows) {
+  const t = el("table"), h = el("thead"), hr = el("tr"), b = el("tbody");
+  hr.append(...head.map(x => el("th", x))); h.append(hr);
+  for (const r of rows) { const tr = el("tr"); tr.append(...r.map(x => el("td", x))); b.append(tr); }
+  t.append(h, b); return t;
+}
+function stats() {
+  const box = $("stats"); box.textContent = "";
+  const cats = Object.entries(db.cats).filter(([, c]) => c.n);
+  if (!cats.length) return box.append(el("p", "Answer a few questions first.", {className: "dim small"}));
+  box.append(tableOf(["Form", "Right", "Asked", ""], cats.map(([k, c]) => [bothNames(k), c.ok, c.n, pct(c)])));
+  const missed = Object.entries(db.verbs).filter(([, v]) => v.n > v.ok).sort((a, b) => b[1].w - a[1].w || (b[1].n - b[1].ok) - (a[1].n - a[1].ok)).slice(0, 15);
+  if (missed.length) box.append(el("h2", "Verbs to work on"), tableOf(["Verb", "Missed", "Asked", "Comes up"], missed.map(([k, v]) => [k, v.n - v.ok, v.n, "×" + +v.w.toFixed(1)])));
+  const b = el("button", "Reset stats", {type: "button"});
+  b.onclick = () => { if (confirm("Delete all your stats? Reported forms and settings stay.")) { db.verbs = {}; db.cats = {}; retry = []; save(); score(); stats(); } };
+  box.append(b);
+}
+function settings() {
+  const box = $("settings"), boxes = [];
+  const hint = el("p", "", {className: "small"});
+  for (const k of Object.keys(CATS)) {
+    const name = bothNames(k), l = el("label"), c = el("input", null, {type: "checkbox", checked: db.settings.cats.includes(k), value: k});
+    c.onchange = () => {
+      const on = boxes.filter(b => b.checked).map(b => b.value);
+      if (!on.length) { c.checked = true; hint.textContent = "Keep at least one kind of form on."; return; }
+      hint.textContent = ""; db.settings.cats = on; save();
+      if (!done) ask();
+    };
+    boxes.push(c); l.append(c, " " + name[0].toUpperCase() + name.slice(1)); box.append(l);
+  }
+  const l = el("label"), s = el("input", null, {type: "checkbox", checked: db.settings.strict});
+  s.onchange = () => { db.settings.strict = s.checked; save(); };
+  l.append(s, " Require Polish letters (robie for robię counts as a miss)");
+  const l2 = el("label"), s2 = el("input", null, {type: "checkbox", checked: db.settings.sentences !== false});
+  s2.onchange = () => { db.settings.sentences = s2.checked; save(); if (!done) showSentence(null); };
+  l2.append(s2, " Show the example sentence with a gap while answering");
+  box.append(hint, l, l2);
+}
+
+$("src").textContent = DATA.source;
+settings(); stats(); reports(); score(); ask();
+
+// On the published site only; a copy opened straight from disk needs neither.
+if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+  document.head.append(el("link", null, {rel: "manifest", href: "manifest.webmanifest"}));
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
